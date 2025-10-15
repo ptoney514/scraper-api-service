@@ -44,6 +44,80 @@ npm start
 npm run worker
 ```
 
+## Troubleshooting
+
+### Redis Won't Start
+
+**Problem:** Cannot connect to Redis or `redis-cli ping` fails
+
+**Solutions:**
+```bash
+# Check if Redis is installed
+redis-cli --version
+
+# Check if port 6379 is in use
+lsof -i :6379
+
+# Start Redis
+brew services start redis
+
+# Or run Redis manually
+redis-server /opt/homebrew/etc/redis.conf
+```
+
+### Port 3000 Already in Use
+
+**Problem:** API server fails with `EADDRINUSE: address already in use :::3000`
+
+**Solutions:**
+```bash
+# Find what's using port 3000
+lsof -i :3000
+
+# Kill the process
+kill -9 <PID>
+
+# Or use a different port in .env
+PORT=3001
+```
+
+### Worker Not Processing Jobs
+
+**Problem:** Jobs stay in "waiting" status
+
+**Solutions:**
+- Verify worker is running: Check Terminal 2
+- Verify Redis is running: `redis-cli ping`
+- Check worker logs for errors
+- Restart both API server and worker
+
+### Playwright Browser Not Found
+
+**Problem:** `browserType.launch: Executable doesn't exist`
+
+**Solutions:**
+```bash
+# Install Playwright browsers
+npx playwright install chromium
+
+# Or install all browsers
+npx playwright install
+```
+
+### Example Scripts Fail
+
+**Problem:** `Cannot find module 'axios'` or other dependencies
+
+**Solutions:**
+```bash
+# Reinstall dependencies
+rm -rf node_modules package-lock.json
+npm install
+
+# Verify axios is installed
+npm list axios
+```
+
 ## Development Workflow
 
 ### Making Changes
@@ -93,11 +167,49 @@ git push origin feature/your-feature-name
 - Go to the GitHub repository
 - Click "New Pull Request"
 - Select your feature branch
-- Fill in the PR template with:
-  - Clear description of changes
-  - Related issues (if any)
-  - Testing performed
-  - Screenshots (if UI changes)
+- Use the PR template below
+
+### Pull Request Template
+
+When creating a PR, use this template:
+
+```markdown
+## Description
+Brief description of what this PR does and why.
+
+## Type of Change
+- [ ] Bug fix (non-breaking change which fixes an issue)
+- [ ] New feature (non-breaking change which adds functionality)
+- [ ] Breaking change (fix or feature that would cause existing functionality to not work as expected)
+- [ ] Documentation update
+- [ ] Refactoring (no functional changes)
+- [ ] Performance improvement
+
+## Related Issues
+Closes #(issue number)
+
+## Changes Made
+- Change 1
+- Change 2
+- Change 3
+
+## Testing Performed
+- [ ] Manual testing completed
+- [ ] Example scripts tested
+- [ ] API endpoints tested
+- [ ] Error cases handled
+
+## Screenshots (if applicable)
+Add screenshots or GIFs showing the changes
+
+## Checklist
+- [ ] Code follows project style guidelines
+- [ ] Self-review completed
+- [ ] Comments added for complex code
+- [ ] Documentation updated
+- [ ] No new warnings generated
+- [ ] Tested locally
+```
 
 3. **Code Review:**
 - Address reviewer feedback
@@ -262,9 +374,10 @@ scrapeBlog().catch(console.error);
 
 ## Questions?
 
-- Open an issue for bugs or feature requests
-- Start a discussion for questions
-- Check existing issues before creating new ones
+- **Check [Issues](https://github.com/ptoney514/scraper-api-service/issues)** for existing questions and "good first issue" labels
+- **Open an issue** for bugs or feature requests
+- **Start a discussion** for general questions
+- **Look for "good first issue"** labels if you're new to the project
 
 ## Code of Conduct
 
