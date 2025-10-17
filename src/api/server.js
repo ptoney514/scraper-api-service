@@ -8,6 +8,7 @@
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
+const path = require('path');
 const { v4: uuidv4 } = require('uuid');
 const scrapeQueue = require('../workers/queue');
 const logger = require('../utils/logger');
@@ -21,6 +22,9 @@ const PORT = process.env.PORT || 3000;
 // Middleware
 app.use(cors());
 app.use(express.json());
+
+// Serve static files from public directory
+app.use(express.static(path.join(__dirname, '../../public')));
 
 // Request logging
 app.use((req, res, next) => {
@@ -51,7 +55,8 @@ app.get('/health', (req, res) => {
  *     maxDepth: number,       // Maximum crawl depth
  *     maxPages: number,       // Maximum pages to scrape
  *     waitFor: string,        // Selector to wait for before extraction
- *     screenshot: boolean     // Capture screenshots
+ *     screenshot: boolean,    // Capture screenshots
+ *     teamSearch: string      // Team name to search for (optional)
  *   }
  * }
  */
@@ -78,7 +83,8 @@ app.post('/api/scrape', async (req, res) => {
       maxDepth: config.maxDepth || 1,
       maxPages: config.maxPages || 10,
       waitFor: config.waitFor || null,
-      screenshot: config.screenshot || false
+      screenshot: config.screenshot || false,
+      teamSearch: config.teamSearch || null
     };
 
     // Add job to queue
@@ -273,9 +279,16 @@ app.delete('/api/jobs/:jobId', async (req, res) => {
 });
 
 /**
- * API documentation endpoint
+ * Web interface - Serve index.html for root and any non-API routes
  */
 app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, '../../public/index.html'));
+});
+
+/**
+ * API info endpoint
+ */
+app.get('/api', (req, res) => {
   res.json({
     name: 'Scraper API Service',
     version: '0.1.0',
@@ -288,7 +301,7 @@ app.get('/', (req, res) => {
       listJobs: 'GET /api/jobs',
       deleteJob: 'DELETE /api/jobs/:jobId'
     },
-    documentation: '/docs'
+    webInterface: '/'
   });
 });
 
@@ -304,7 +317,8 @@ app.use((err, req, res, next) => {
 // Start server
 app.listen(PORT, () => {
   logger.info(`🚀 Scraper API Service running on port ${PORT}`);
-  logger.info(`📖 API Documentation: http://localhost:${PORT}`);
+  logger.info(`🌐 Web Interface: http://localhost:${PORT}`);
+  logger.info(`📖 API Info: http://localhost:${PORT}/api`);
   logger.info(`💚 Health Check: http://localhost:${PORT}/health`);
 });
 

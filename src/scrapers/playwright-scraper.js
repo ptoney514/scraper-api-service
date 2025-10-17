@@ -18,6 +18,7 @@ const logger = require('../utils/logger');
  * @param {number} options.maxPages - Maximum pages to scrape
  * @param {string} options.waitFor - Selector to wait for
  * @param {boolean} options.screenshot - Whether to capture screenshot
+ * @param {string} options.teamSearch - Team name to search for and follow
  * @param {Function} options.onProgress - Progress callback
  * @returns {Promise<Array>} - Scraped results
  */
@@ -30,6 +31,7 @@ async function scrapeUrl(options) {
     maxPages = 10,
     waitFor = null,
     screenshot = false,
+    teamSearch = null,
     onProgress = () => {}
   } = options;
 
@@ -57,8 +59,14 @@ async function scrapeUrl(options) {
       const page = await browser.newPage();
 
       try {
-        // Navigate to page
-        await page.goto(currentUrl, { waitUntil: 'networkidle' });
+        // Navigate to page with more forgiving timeout
+        await page.goto(currentUrl, {
+          waitUntil: 'domcontentloaded',
+          timeout: 60000
+        });
+
+        // Give the page a moment to settle
+        await page.waitForTimeout(2000);
 
         // Wait for specific selector if provided
         if (waitFor) {
@@ -98,11 +106,28 @@ async function scrapeUrl(options) {
 
         // Follow links if enabled
         if (followLinks && depth < maxDepth) {
-          const links = await page.evaluate(() => {
-            return Array.from(document.querySelectorAll('a[href]'))
+          const links = await page.evaluate((teamSearch) => {
+            const allLinks = Array.from(document.querySelectorAll('a[href]'));
+
+            // If team search is provided, filter links containing that text
+            if (teamSearch) {
+              return allLinks
+                .filter(a => {
+                  const linkText = a.textContent?.trim().toLowerCase() || '';
+                  const searchTerm = teamSearch.toLowerCase();
+                  return linkText.includes(searchTerm);
+                })
+                .map(a => a.href)
+                .filter(href => href && href.startsWith('http'));
+            }
+
+            // Otherwise return all links
+            return allLinks
               .map(a => a.href)
-              .filter(href => href.startsWith('http'));
-          });
+              .filter(href => href && href.startsWith('http'));
+          }, teamSearch);
+
+          logger.info(`Found ${links.length} links to follow${teamSearch ? ` matching "${teamSearch}"` : ''}`);
 
           // Add new links to queue
           links.forEach(link => {

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scraper API Service - Web Interface</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="logo">
+                    <span class="logo-icon">🕷️</span>
+                    Scraper API
+                </h1>
+                <div class="health-status" id="healthStatus">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Checking...</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Create Job Section -->
+            <section class="card create-job-section">
+                <h2 class="section-title">Create Scraping Job</h2>
+
+                <form id="scrapeForm" class="scrape-form">
+                    <!-- URL Input -->
+                    <div class="form-group">
+                        <label for="url" class="form-label">Target URL</label>
+                        <input
+                            type="url"
+                            id="url"
+                            name="url"
+                            class="form-input"
+                            placeholder="https://example.com"
+                            required
+                        >
+                    </div>
+
+                    <!-- Team Search Input -->
+                    <div class="form-group">
+                        <label for="teamSearch" class="form-label">
+                            Team Name Search (Optional)
+                            <span class="label-hint">Automatically find and follow links containing this team name</span>
+                        </label>
+                        <input
+                            type="text"
+                            id="teamSearch"
+                            name="teamSearch"
+                            class="form-input team-search-input"
+                            placeholder="e.g., 8th Express United"
+                        >
+                        <small class="help-text">When provided, the scraper will search for links containing this text and follow them to extract team schedules.</small>
+                    </div>
+
+                    <!-- Configuration Options -->
+                    <div class="config-grid">
+                        <div class="form-group">
+                            <label for="maxPages" class="form-label">Max Pages</label>
+                            <input
+                                type="number"
+                                id="maxPages"
+                                name="maxPages"
+                                class="form-input"
+                                value="10"
+                                min="1"
+                                max="100"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="maxDepth" class="form-label">Max Depth</label>
+                            <input
+                                type="number"
+                                id="maxDepth"
+                                name="maxDepth"
+                                class="form-input"
+                                value="1"
+                                min="1"
+                                max="5"
+                            >
+                        </div>
+
+                        <div class="form-group checkbox-group">
+                            <label class="checkbox-label">
+                                <input
+                                    type="checkbox"
+                                    id="followLinks"
+                                    name="followLinks"
+                                    class="form-checkbox"
+                                >
+                                <span>Follow Links</span>
+                            </label>
+                        </div>
+
+                        <div class="form-group checkbox-group">
+                            <label class="checkbox-label">
+                                <input
+                                    type="checkbox"
+                                    id="screenshot"
+                                    name="screenshot"
+                                    class="form-checkbox"
+                                >
+                                <span>Capture Screenshots</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Selectors -->
+                    <div class="form-group">
+                        <label for="selectors" class="form-label">
+                            CSS Selectors (JSON format)
+                            <span class="label-hint">Example: {"title": "h1", "content": "p"}</span>
+                        </label>
+                        <textarea
+                            id="selectors"
+                            name="selectors"
+                            class="form-textarea"
+                            placeholder='{"title": "h1", "description": ".description", "links": "a"}'
+                            rows="4"
+                        ></textarea>
+                    </div>
+
+                    <!-- Wait For Selector -->
+                    <div class="form-group">
+                        <label for="waitFor" class="form-label">
+                            Wait For Selector (optional)
+                            <span class="label-hint">CSS selector to wait for before scraping</span>
+                        </label>
+                        <input
+                            type="text"
+                            id="waitFor"
+                            name="waitFor"
+                            class="form-input"
+                            placeholder=".content-loaded"
+                        >
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn btn-primary" id="submitBtn">
+                        <span class="btn-text">Start Scraping</span>
+                        <span class="btn-loader" style="display: none;">
+                            <span class="loader"></span>
+                        </span>
+                    </button>
+                </form>
+
+                <!-- Result Message -->
+                <div id="resultMessage" class="result-message" style="display: none;"></div>
+            </section>
+
+            <!-- Jobs List Section -->
+            <section class="card jobs-section">
+                <div class="section-header">
+                    <h2 class="section-title">Recent Jobs</h2>
+                    <div class="section-actions">
+                        <select id="statusFilter" class="filter-select">
+                            <option value="all">All Status</option>
+                            <option value="waiting">Waiting</option>
+                            <option value="active">Active</option>
+                            <option value="completed">Completed</option>
+                            <option value="failed">Failed</option>
+                        </select>
+                        <button id="refreshJobs" class="btn btn-secondary btn-sm">
+                            <span>🔄</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="jobsList" class="jobs-list">
+                    <div class="empty-state">
+                        <span class="empty-icon">📋</span>
+                        <p>No jobs yet. Create one to get started!</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Job Details Modal -->
+        <div id="jobModal" class="modal" style="display: none;">
+            <div class="modal-overlay" onclick="closeJobModal()"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">Job Details</h3>
+                    <button class="modal-close" onclick="closeJobModal()">&times;</button>
+                </div>
+                <div class="modal-body" id="jobDetails">
+                    <!-- Job details will be inserted here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/app.js"></script>
+</body>
+</html>
