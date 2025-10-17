@@ -26,9 +26,23 @@ npm start
 npm run worker
 ```
 
-## 🧪 Test It Out
+## 🌐 Access the Web Interface
 
-Once running, test with curl:
+Once running, open your browser and navigate to:
+
+```
+http://localhost:3000
+```
+
+You'll see a modern web interface where you can:
+- Create scraping jobs with an intuitive form
+- Monitor job progress in real-time
+- View and download results
+- Manage all your scraping jobs
+
+## 🧪 Test It Out (via API)
+
+Alternatively, test with curl:
 
 ```bash
 # Create a scraping job

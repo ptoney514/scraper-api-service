@@ -4,11 +4,12 @@ A reusable web scraping API service inspired by ScraperAPI, built with Node.js, 
 
 ## 🎯 Features
 
+- **Modern Web Interface** - Intuitive web UI for managing scraping jobs
 - **RESTful API** - Simple HTTP API for scraping requests
 - **Job Queue** - Redis-backed queue for reliable job processing
 - **Intelligent Crawling** - Auto-discover and follow links
 - **Configurable Extraction** - CSS selectors for precise data extraction
-- **Progress Tracking** - Real-time job status and progress
+- **Real-time Updates** - Live job status and progress tracking
 - **Screenshot Capture** - Optional full-page screenshots
 - **Retry Logic** - Automatic retries for failed jobs
 - **Rate Limiting** - Built-in throttling for responsible scraping
@@ -61,7 +62,27 @@ npm start
 npm run worker
 ```
 
-The API will be available at: `http://localhost:3000`
+The service will be available at: `http://localhost:3000`
+
+### 🌐 Using the Web Interface
+
+Open your browser and navigate to `http://localhost:3000` to access the modern web interface.
+
+**Features:**
+- Create scraping jobs with an intuitive form
+- Monitor job status in real-time with auto-refresh
+- View detailed job information and results
+- Download results as JSON
+- Filter jobs by status (waiting, active, completed, failed)
+- Delete unwanted jobs
+
+**Quick Start with Web UI:**
+1. Enter a target URL (e.g., `https://example.com`)
+2. Configure options (max pages, depth, follow links, etc.)
+3. Add CSS selectors in JSON format (optional)
+4. Click "Start Scraping"
+5. Monitor progress in the "Recent Jobs" section
+6. Click on any job to view detailed results
 
 ## 📖 API Documentation
 
